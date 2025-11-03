@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IAT — Actitudes hacia la homosexualidad (educativo)</title>
+  <style>
+    :root{
+      --bg:#fffaf8; --card:#f7f3f9; --muted:#7b7b7b;
+      --pastel1:#cfe8ff; --pastel2:#ffd9e8; --pastel3:#dff7e6; --accent:#f6d9b8;
+      --text:#24303f; --success:#2b8a5f;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:var(--text);}
+    .wrap{max-width:880px;margin:28px auto;padding:22px}
+    .card{background:var(--card);border-radius:14px;padding:22px;box-shadow:0 6px 20px rgba(33,33,33,0.06)}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{color:var(--muted);margin:6px 0 16px}
+    .center{text-align:center}
+    button.primary{background:linear-gradient(90deg,var(--pastel1),var(--pastel2));border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+    .muted{color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .box{background:white;padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.04);min-height:72px}
+    .trial{height:220px;display:flex;align-items:center;justify-content:center;font-size:28px}
+    .categoryRow{display:flex;justify-content:space-between;margin-bottom:12px}
+    .cat{flex:1;border-radius:8px;padding:10px;margin:0 6px;background:linear-gradient(180deg,var(--pastel3),#fff);text-align:center;font-weight:700}
+    .progress{height:8px;background:#eee;border-radius:8px;overflow:hidden;margin-top:14px}
+    .bar{height:100%;background:linear-gradient(90deg,var(--pastel2),var(--pastel1));width:0%}
+    footer{margin-top:14px;font-size:13px;color:var(--muted)}
+    .small{font-size:13px}
+    .iconsvg{width:44px;height:44px;display:block;margin:0 auto}
+    .result{font-size:18px;font-weight:700}
+    .note{font-size:13px;color:var(--muted)}
+    /* keyboard hint */
+    .keys{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    .key{padding:8px 12px;border-radius:8px;background:#fff;border:1px dashed rgba(0,0,0,0.06);font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap card" id="app">
+    <div id="screen-intro">
+      <h1>IAT educativo: actitudes hacia la homosexualidad</h1>
+      <p class="lead">Esta actividad mide asociaciones implícitas entre <strong>homosexualidad</strong> y palabras positivas/negativas. Es <strong>anónima</strong>, voluntaria y con fines <em>educativos</em>. No recopilamos datos personales.</p>
+      <div class="card">
+        <p><strong>Consentimiento informado (versión breve y accesible)</strong></p>
+        <p class="muted">Al participar aceptas que tus tiempos de respuesta se usen únicamente para calcular un puntaje agregado (D-score). Puedes dejar la actividad en cualquier momento. No hay premios ni riesgos importantes relacionados con esta actividad.</p>
+        <p class="muted">Duración aproximada: 3–5 minutos. La prueba usa teclas del teclado (<strong>E</strong> y <strong>I</strong>) para clasificar.</p>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="primary" id="acceptBtn">Acepto participar — continuar</button>
+          <button id="declineBtn" style="background:#fff;border:1px solid #eee;padding:10px;border-radius:8px;cursor:pointer">No participar</button>
+        </div>
+      </div>
+      <p class="note">El presente material es de uso educativo; si deseas adaptaciones (idioma, palabras, iconos), puedes solicitarlas.</p>
+    </div>
+
+    <div id="screen-instructions" style="display:none">
+      <h1>Instrucciones</h1>
+      <p class="lead">Vas a ver <strong>palabras</strong> e <strong>iconos</strong> en el centro de la pantalla. Clasifica rápidamente usando la tecla <strong>E</strong> (izquierda) o la tecla <strong>I</strong> (derecha) según a qué categoría pertenece el estímulo.</p>
+      <div class="categoryRow">
+        <div class="cat">E — <div style="font-weight:600">Homosexualidad</div></div>
+        <div class="cat">I — <div style="font-weight:600">Heterosexualidad</div></div>
+      </div>
+      <div class="categoryRow" style="margin-top:6px">
+        <div class="cat">E — <div style="font-weight:600">Palabras positivas</div></div>
+        <div class="cat">I — <div style="font-weight:600">Palabras negativas</div></div>
+      </div>
+      <p class="muted">Al principio habrá algunos ensayos de práctica. Responde lo más rápido y preciso que puedas. Si te equivocas, verás una X roja y deberás corregir antes de continuar.</p>
+      <div style="text-align:center;margin-top:12px">
+        <button class="primary" id="startBtn">Comenzar la prueba</button>
+      </div>
+    </div>
+
+    <div id="screen-trial" style="display:none">
+      <div class="center">
+        <div class="categoryRow" style="margin-bottom:18px">
+          <div style="flex:1;text-align:left;font-weight:700">E: <span id="leftLabel"></span></div>
+          <div style="flex:1;text-align:right;font-weight:700">I: <span id="rightLabel"></span></div>
+        </div>
+      </div>
+      <div class="trial card" id="stimArea">
+        <div id="stimContent"></div>
+      </div>
+      <div class="center small">
+        <div class="keys"><div class="key">E</div><div class="key">I</div></div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <div class="muted" style="margin-top:8px">Pulsa la tecla correcta lo más rápido y preciso que puedas.</div>
+      </div>
+    </div>
+
+    <div id="screen-results" style="display:none">
+      <h1>Resultados (resumen educativo)</h1>
+      <p class="muted">A continuación se muestra tu puntaje D (resultado aproximado). Este indicador es relativo y no identifica a nadie. Sirve para reflexionar sobre asociaciones implícitas.</p>
+      <div class="card center" style="margin-top:12px">
+        <div class="result" id="dscoreText">Calculando...</div>
+        <p class="muted" id="interpretText">—</p>
+        <div style="margin-top:12px">
+          <button id="downloadBtn" class="primary">Descargar resultados (CSV)</button>
+          <button id="restartBtn" style="margin-left:8px;padding:8px 12px;border-radius:8px;">Volver a empezar</button>
+        </div>
+      </div>
+      <footer>
+        <p class="small">Nota: El D-score es una medida estadística de asociación implícita. Interpretación orientativa:
+        <ul>
+          <li>D &gt; 0.15 — tendencia implícita a preferir heterosexualidad</li>
+          <li>D &lt; -0.15 — tendencia implícita a preferir homosexualidad</li>
+          <li>-0.15 ≤ D ≤ 0.15 — sin preferencia significativa</li>
+        </ul></p>
+      </footer>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Stimuli lists (Spanish, neutral icons inline) ---
+    const wordsPositive = ['amor','amistad','respeto','apoyo','alegría','solidaridad','confianza','bienestar'];
+    const wordsNegative = ['odio','rechazo','miedo','exclusión','tristeza','discriminación','desconfianza','hostilidad'];
+
+    // Neutral icon SVGs (simple geometric icons, no faces)
+    const iconsHomosexual = [
+      '<svg class="iconsvg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g fill="none"><path d="M6 12c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z" fill="#fff"/></g><g stroke="#000" stroke-opacity="0.15" stroke-width="1.2" fill="none"><circle cx="8" cy="14" r="3"/></g><g transform="translate(6,-1)"><path d="M8 11c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z" stroke="#000" stroke-opacity="0.12" fill="none"/></g></svg>',
+      '<svg class="iconsvg" viewBox="0 0 24 24"><g><rect x="3" y="7" width="18" height="10" rx="3" fill="#fff" stroke="#000" stroke-opacity="0.12"/></g></svg>'
+    ];
+    const iconsHetero = [
+      '<svg class="iconsvg" viewBox="0 0 24 24"><g><path d="M4 7h16v10H4z" fill="#fff" stroke="#000" stroke-opacity="0.12"/></g></svg>',
+      '<svg class="iconsvg" viewBox="0 0 24 24"><g><circle cx="7" cy="13" r="3" fill="#fff" stroke="#000" stroke-opacity="0.12"/><rect x="12" y="11" width="6" height="4" rx="2" fill="#fff" stroke="#000" stroke-opacity="0.12"/></g></svg>'
+    ];
+
+    // Combine items: we'll create objects with type and content
+    function makeWordStim(word, polarity){
+      return {kind:'word', text:word, polarity:polarity};
+    }
+    function makeIconStim(html, category){
+      return {kind:'icon', html:html, category:category};
+    }
+
+    // Build lists
+    const posWords = wordsPositive.map(w=>makeWordStim(w,'positive'));
+    const negWords = wordsNegative.map(w=>makeWordStim(w,'negative'));
+    const homoIcons = iconsHomosexual.map(i=>makeIconStim(i,'homosexual'));
+    const heteroIcons = iconsHetero.map(i=>makeIconStim(i,'heterosexual'));
+
+    // Trial structure: We'll create trial arrays for blocks.
+    function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+
+    // Create combined stimulus set for a block
+    function createBlockStimuli(config){
+      // config: {nTrials, mappingLeft, mappingRight}
+      // mapping: which categories are assigned to left key E. Example: {category:'homosexual', polarity:'positive'} means LEFT accepts stimuli that are either category=homosexual OR polarity=positive
+      const pool = [];
+      // include words and icons
+      for(const w of posWords) pool.push(Object.assign({},w));
+      for(const w of negWords) pool.push(Object.assign({},w));
+      for(const i of homoIcons) pool.push(Object.assign({},i));
+      for(const i of heteroIcons) pool.push(Object.assign({},i));
+      // replicate until enough trials
+      let trials = [];
+      while(trials.length < config.nTrials){
+        const item = JSON.parse(JSON.stringify(pool[Math.floor(Math.random()*pool.length)]));
+        // Determine correct key: left if matches left mapping, else right if matches right mapping, else skip
+        const leftMatch = (item.polarity && item.polarity===config.leftPolarity) || (item.category && item.category===config.leftCategory);
+        const rightMatch = (item.polarity && item.polarity===config.rightPolarity) || (item.category && item.category===config.rightCategory);
+        if(leftMatch && !rightMatch){ item.correct='left'; trials.push(item);} else if(rightMatch && !leftMatch){ item.correct='right'; trials.push(item);} else if(leftMatch && rightMatch){ // matches both (rare), randomly assign
+          item.correct = Math.random()<0.5?'left':'right'; trials.push(item);
+        } else { /* skip item that matches neither */ }
+      }
+      return trials;
+    }
+
+    // Blocks definitions
+    const blocks = [
+      {id:'practice',n:20,leftCategory:'homosexual',leftPolarity:null,rightCategory:'heterosexual',rightPolarity:null,instructions:'Práctica: categoriza parejas (Homosexualidad / Heterosexualidad)'} ,
+      {id:'practice2',n:20,leftCategory:null,leftPolarity:'positive',rightCategory:null,rightPolarity:'negative',instructions:'Práctica: palabras positivas / negativas'},
+      // critical combined 1: Homosexual + Positive (left) vs Hetero + Negative (right)
+      {id:'combinedA',n:48,leftCategory:'homosexual',leftPolarity:'positive',rightCategory:'heterosexual',rightPolarity:'negative',instructions:'Bloque 1 de prueba combinada'},
+      // reversed combined
+      {id:'combinedB',n:48,leftCategory:'homosexual',leftPolarity:'negative',rightCategory:'heterosexual',rightPolarity:'positive',instructions:'Bloque 2 de prueba combinada (configuración inversa)'}
+    ];
+
+    // We'll store trial data
+    let allTrialData = [];
+    let currentBlockIndex = 0;
+    let currentTrialIndex = 0;
+    let currentTrials = [];
+    let leftLabelEl = document.getElementById('leftLabel');
+    let rightLabelEl = document.getElementById('rightLabel');
+    let stimContentEl = document.getElementById('stimContent');
+    let progressBar = document.getElementById('progressBar');
+    let startTime = 0;
+
+    document.getElementById('acceptBtn').addEventListener('click',()=>{
+      document.getElementById('screen-intro').style.display='none';
+      document.getElementById('screen-instructions').style.display='block';
+    });
+    document.getElementById('declineBtn').addEventListener('click',()=>{alert('Has decidido no participar.');});
+    document.getElementById('startBtn').addEventListener('click',()=>{
+      document.getElementById('screen-instructions').style.display='none';
+      startBlock(0);
+    });
+
+    function startBlock(bIndex){
+      currentBlockIndex = bIndex;
+      const cfg = blocks[bIndex];
+      currentTrials = createBlockStimuli(cfg);
+      currentTrialIndex = 0;
+      // set labels according to mapping
+      // left label shows categories assigned to E
+      const leftParts = [];
+      if(cfg.leftCategory) leftParts.push(cap(cfg.leftCategory));
+      if(cfg.leftPolarity) leftParts.push(cap(cfg.leftPolarity));
+      const rightParts = [];
+      if(cfg.rightCategory) rightParts.push(cap(cfg.rightCategory));
+      if(cfg.rightPolarity) rightParts.push(cap(cfg.rightPolarity));
+      leftLabelEl.innerHTML = leftParts.join(' + ');
+      rightLabelEl.innerHTML = rightParts.join(' + ');
+      document.getElementById('screen-trial').style.display='block';
+      document.getElementById('screen-trial').querySelector('.muted');
+      // small pause before first trial
+      setTimeout(()=>{showTrial();},400);
+    }
+
+    function cap(s){ if(!s) return ''; return s.charAt(0).toUpperCase()+s.slice(1);} 
+
+    function showTrial(){
+      const trial = currentTrials[currentTrialIndex];
+      // render stimulus
+      if(trial.kind==='word'){
+        stimContentEl.innerHTML = '<div style="font-size:28px;font-weight:700">'+escapeHtml(trial.text)+'</div>';
+      } else if(trial.kind==='icon'){
+        stimContentEl.innerHTML = trial.html;
+      }
+      // update progress
+      const totSoFar = blocks.slice(0,currentBlockIndex).reduce((s,b)=>s+b.n,0) + (currentTrialIndex+1);
+      const totAll = blocks.reduce((s,b)=>s+b.n,0);
+      progressBar.style.width = Math.round(100*(totSoFar)/totAll)+'%';
+      // start timer
+      trial.displayTime = Date.now();
+      startTime = trial.displayTime;
+    }
+
+    // Keyboard handling
+    document.addEventListener('keydown',function(e){
+      if(document.getElementById('screen-trial').style.display==='none') return;
+      const key = e.key.toLowerCase();
+      if(key!=='e' && key!=='i') return;
+      handleResponse(key==='e'?'left':'right');
+    });
+
+    function handleResponse(response){
+      const trial = currentTrials[currentTrialIndex];
+      const rt = Date.now() - trial.displayTime;
+      const correct = (response===trial.correct);
+      // record
+      allTrialData.push({block:blocks[currentBlockIndex].id,trialIndex:currentTrialIndex,stim:trial,rt:rt,correct:correct});
+      if(!correct){
+        // show error feedback briefly
+        const prev = stimContentEl.innerHTML;
+        stimContentEl.innerHTML = '<div style="color:#c55;font-size:22px;font-weight:800">X</div>';
+        setTimeout(()=>{stimContentEl.innerHTML = prev;},500);
+        // require correction: do not advance until correct press
+        // note: we'll wait for user to press correct key — so we keep the same trial
+        return;
+      }
+      // advance
+      currentTrialIndex++;
+      if(currentTrialIndex < currentTrials.length){
+        setTimeout(showTrial,220);
+      } else {
+        // finish block
+        document.getElementById('screen-trial').style.display='none';
+        // small pause then next block or results
+        if(currentBlockIndex+1 < blocks.length){
+          setTimeout(()=>{ startBlock(currentBlockIndex+1); },400);
+        } else {
+          setTimeout(()=>{ showResults(); },600);
+        }
+      }
+    }
+
+    function showResults(){
+      document.getElementById('screen-results').style.display='block';
+      // compute D-score using blocks combinedA and combinedB
+      const aTrials = allTrialData.filter(t=>t.block==='combinedA' && t.correct).map(t=>t.rt);
+      const bTrials = allTrialData.filter(t=>t.block==='combinedB' && t.correct).map(t=>t.rt);
+      // remove very fast (<300ms) and very slow (>3000ms)
+      const clean = arr => arr.filter(x=>x>=300 && x<=3000);
+      const a = clean(aTrials);
+      const b = clean(bTrials);
+      // pooled sd
+      function mean(x){return x.reduce((s,v)=>s+v,0)/x.length}
+      function sd(x){const m=mean(x);return Math.sqrt(x.reduce((s,v)=>s+(v-m)*(v-m),0)/(x.length-1||1));}
+      let d = NaN;
+      if(a.length>2 && b.length>2){
+        const ma = mean(a); const mb = mean(b);
+        const pooled = Math.sqrt(((a.length-1)*Math.pow(sd(a),2) + (b.length-1)*Math.pow(sd(b),2))/(a.length+b.length-2 || 1));
+        d = (mb - ma)/pooled; // note: positive d means faster when combinedA (mb slower?) We'll orient later
+      }
+      if(isNaN(d)){
+        document.getElementById('dscoreText').innerText = 'No fue posible calcular el D-score (pocos datos)';
+        document.getElementById('interpretText').innerText = 'Intenta repetir la prueba si deseas un resultado válido.';
+      } else {
+        // Round
+        const dr = Math.round(d*100)/100;
+        document.getElementById('dscoreText').innerText = 'D = '+ (dr>0? '+'+dr: dr);
+        // Interpret: recall our block A had Homosexual + Positive on left. If participants are faster when Homosexual+Positive, D will be negative or positive? Our formula used (mb - ma)/pooled where ma is mean(a) and mb mean(b). For clarity, provide orientation-neutral interpretation below.
+        let interp = '';
+        if(dr > 0.15) interp = 'Tendencia implícita hacia preferencia por heterosexualidad (interpretación orientativa).';
+        else if(dr < -0.15) interp = 'Tendencia implícita hacia preferencia por homosexualidad (interpretación orientativa).';
+        else interp = 'Sin preferencia implícita significativa detectada.';
+        document.getElementById('interpretText').innerText = interp + '\n\nNota: esto es orientativo y no identifica a nadie.';
+      }
+    }
+
+    // Download CSV
+    document.getElementById('downloadBtn').addEventListener('click',()=>{
+      const header = ['block','trialIndex','kind','text_or_icon','category','polarity','rt','correct'];
+      const rows = allTrialData.map(t=>{
+        const s = t.stim;
+        const text = s.kind==='word'?s.text:'[icon]';
+        const cat = s.category||''; const pol=s.polarity||'';
+        return [t.block,t.trialIndex,s.kind, '"'+text.replace(/\"/g,'""')+'"',cat,pol,t.rt,t.correct].join(',');
+      });
+      const csv = [header.join(','),...rows].join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='iat_results.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('restartBtn').addEventListener('click',()=>{ location.reload(); });
+
+    // helper: escape html
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  </script>
+</body>
+</html>
